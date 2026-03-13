@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: podbook
+      POSTGRES_PASSWORD: podbook
+      POSTGRES_DB: podbook
+    ports:
+      - "5432:5432"
+    volumes:
+      - podbook_pg:/var/lib/postgresql/data
+volumes:
+  podbook_pg:

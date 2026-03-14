@@ -1,28 +1,21 @@
 from podbook.db import create_tables, test_connection
-from podbook.podcast_repo import insert_podcast_from_apple_id, get_all_podcasts
+from podbook.podcast_repo import get_first_podcast_with_feed
+from podbook.rss import parse_feed
 
 print(test_connection())
 create_tables()
 
-# insert one podcast
-insert_podcast_from_apple_id(1089022756)
+podcast = get_first_podcast_with_feed()
 
-print("\nAll podcasts in database:\n")
+if podcast is None:
+    print("No podcast with feed_url found in database.")
+else:
+    print(f"\nPodcast: {podcast.title}")
+    print(f"Feed URL: {podcast.feed_url}\n")
 
-podcasts = get_all_podcasts()
+    feed = parse_feed(podcast.feed_url)
 
-for p in podcasts:
-    print(
-        f"id={p.id} | apple_id={p.apple_id} | title={p.title} | feed_url={p.feed_url}"
-    )
+    print("First 5 episodes from RSS:\n")
 
-
-# # Example Apple podcast ID
-# podcast = insert_podcast_from_apple_id(apple_id=1089022756, country="US")
-
-# print("Inserted podcast:")
-# print(f"id={podcast.id}")
-# print(f"apple_id={podcast.apple_id}")
-# print(f"title={podcast.title}")
-# print(f"publisher={podcast.publisher}")
-# print(f"feed_url={podcast.feed_url}")
+    for entry in feed.entries[:5]:
+        print("-", entry.get("title", "(no title)"))

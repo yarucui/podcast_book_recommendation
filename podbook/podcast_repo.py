@@ -5,12 +5,22 @@ from podbook.db import get_session
 from podbook.models import Podcast
 
 
+def get_first_podcast_with_feed():
+    with get_session() as session:
+        podcast = (
+            session.query(Podcast)
+            .filter(Podcast.feed_url.isnot(None))
+            .first()
+        )
+        return podcast
+
+        
 def get_all_podcasts():
     with get_session() as session:
         podcasts = session.query(Podcast).all()
         return podcasts
 
-        
+
 def insert_podcast_from_apple_id(apple_id: int, country: str = "US") -> Podcast:
     payload = lookup_podcast_by_apple_id(apple_id=apple_id, country=country)
     if payload is None:

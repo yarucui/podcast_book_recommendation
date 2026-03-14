@@ -41,3 +41,25 @@ def save_episode(
         session.commit()
         session.refresh(episode)
         return episode
+
+
+def get_episodes_for_podcast(podcast_id: int):
+    with get_session() as session:
+        episodes = (
+            session.query(Episode)
+            .filter_by(podcast_id=podcast_id)
+            .order_by(Episode.published_at.desc())
+            .all()
+        )
+        return episodes
+
+
+def get_one_episode_missing_transcript():
+    with get_session() as session:
+        episode = (
+            session.query(Episode)
+            .filter_by(transcript_status="missing")
+            .order_by(Episode.published_at.desc())
+            .first()
+        )
+        return episode

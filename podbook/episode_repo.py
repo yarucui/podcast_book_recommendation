@@ -3,7 +3,6 @@ from datetime import datetime
 from podbook.db import get_session
 from podbook.models import Episode
 
-
 def save_episode(
     podcast_id: int,
     guid: str,
@@ -62,4 +61,47 @@ def get_one_episode_missing_transcript():
             .order_by(Episode.published_at.desc())
             .first()
         )
+        return episode
+
+
+def save_transcript_for_episode(episode_id: int, transcript_text: str):
+    with get_session() as session:
+        episode = session.query(Episode).filter_by(id=episode_id).first()
+
+        if episode is None:
+            raise ValueError(f"Episode {episode_id} not found")
+
+        episode.transcript_text = transcript_text
+        episode.transcript_status = "fetched"
+        episode.updated_at = datetime.utcnow()
+
+        session.commit()
+        session.refresh(episode)
+        return episode
+
+
+def fetch_and_save_transcript_for_episode(episode_id: int, provider):
+    with get_session() as session:
+        episode = session.query(Episode).filter_by(id=episode_id).first()
+
+        if episode is None:
+            raise ValueError(f"Episode {episode_id} not found")
+
+        if not episode.audio_url:
+            raise ValueError(f"Episode {episode_id} has no audio_url")
+
+        transcript_text = provider.get_transcript(episode.audio_url)
+
+        if not transcript_text:
+            episode.transcript_status = "failed"
+            session.commit()
+            session.refresh(episode)
+            return episode
+
+        episode.transcript_text = transcript_text
+        episode.transcript_status = "fetched"
+        episode.updated_at = datetime.utcnow()
+
+        session.commit()
+        session.refresh(episode)
         return episode
